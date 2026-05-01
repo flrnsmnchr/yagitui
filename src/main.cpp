@@ -85,7 +85,6 @@ bool ContainsWhitespace(const std::string& value) {
 
 enum class ActionKey {
   None,
-  Add,
   Stage,
   Restore,
   Delete,
@@ -157,7 +156,7 @@ bool IsActionAllowed(const StatusEntry& entry, ActionKey action) {
     return true;
   }
   if (entry.status == "??") {
-    return action == ActionKey::Add || action == ActionKey::Delete;
+    return action == ActionKey::Stage || action == ActionKey::Delete;
   }
   if (entry.status == " M") {
     return action == ActionKey::Stage || action == ActionKey::Restore;
@@ -173,8 +172,6 @@ std::string BuildCommand(const StatusEntry& entry) {
   switch (entry.action) {
     case ActionKey::None:
       return "";
-    case ActionKey::Add:
-      return "git add " + entry.path;
     case ActionKey::Stage:
       return "git add " + entry.path;
     case ActionKey::Restore:
@@ -232,8 +229,6 @@ std::string ActionLabel(ActionKey action) {
   switch (action) {
     case ActionKey::None:
       return "none";
-    case ActionKey::Add:
-      return "a";
     case ActionKey::Stage:
       return "s";
     case ActionKey::Restore:
@@ -276,8 +271,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
     auto help = vbox({
         text("Keys") | bold,
         text("Up/Down or j/k: move"),
-        text("a: git add for ??"),
-        text("s: git add for  M"),
+        text("s: git add for ?? and  M"),
         text("r: restore/unstage for supported states"),
         text("d: delete untracked file"),
         text("x: clear pending action"),
@@ -342,11 +336,8 @@ int RunInteractive(std::vector<StatusEntry> entries) {
       return true;
     };
 
-    if (event == Event::Character('a')) {
-      return assign_action(ActionKey::Add, "Key a is only valid for ??");
-    }
     if (event == Event::Character('s')) {
-      return assign_action(ActionKey::Stage, "Key s is only valid for  M");
+      return assign_action(ActionKey::Stage, "Key s is only valid for ?? and  M");
     }
     if (event == Event::Character('r')) {
       return assign_action(ActionKey::Restore, "Key r is not valid for this state");
