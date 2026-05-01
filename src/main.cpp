@@ -245,7 +245,7 @@ std::string ActionLabel(ActionKey action) {
 }
 
 int RunInteractive(std::vector<StatusEntry> entries) {
-  auto screen = ScreenInteractive::TerminalOutput();
+  auto screen = ScreenInteractive::Fullscreen();
   int selected = 0;
   int exit_code = 0;
   std::string status_message = "Enter: write ttgg.sh | q/Esc: quit without writing";
