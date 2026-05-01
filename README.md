@@ -1,0 +1,101 @@
+# ttgg
+
+`ttgg` is a small interactive terminal utility for preparing Git commands from `git status --porcelain`.
+
+The program does not execute Git commands on its own. It lets the user assign actions to supported files in a fullscreen TUI and writes the resulting shell commands to `ttgg.sh`.
+
+## Current scope
+
+Version 1 is intentionally limited:
+
+- C++ application with a TUI built using `FTXUI`
+- intended for Windows 11
+- build system based on `CMake` and `g++` / `MinGW64`
+- reads `git status --porcelain`
+- shows one row per Git status entry
+- shows the exact porcelain line
+- shows the command that would be written for the current selection
+- writes commands to `ttgg.sh`
+- never executes the commands itself
+
+## Supported Git states
+
+The first version only supports these porcelain states:
+
+- `??` untracked file
+- ` M` modified unstaged tracked file
+- `M ` modified staged tracked file
+- `A ` newly added staged file
+- ` D` deleted unstaged tracked file
+- `D ` deleted staged tracked file
+
+Any other state causes the program to abort before the interactive UI is shown.
+
+## Supported actions
+
+The program records pending actions by key press. It does not execute them immediately.
+
+- `s`
+  - on `??`: generates `git add <file>`
+  - on ` M`: generates `git add <file>`
+- `r`
+  - on ` M`: generates `git restore <file>`
+  - on `M `: generates `git restore --staged <file>`
+  - on `A `: generates `git restore --staged <file>`
+  - on ` D`: generates `git restore <file>`
+  - on `D `: generates `git restore --staged <file> && git restore <file>`
+- `d`
+  - on `??`: generates `rm <file>`
+- `x`
+  - clears the pending action for the selected row
+
+## UI behavior
+
+- fullscreen terminal UI
+- current row is highlighted
+- each row shows:
+  - the exact `git status --porcelain` line
+  - the command that would be written to `ttgg.sh`
+- a help area shows the available keys
+- if there are no changed files, the view is empty except for the surrounding UI
+
+Default navigation:
+
+- `Up` / `Down`
+- `j` / `k`
+- `Enter` writes `ttgg.sh`
+- `q` or `Esc` exits without writing
+
+## Build
+
+`ttgg` uses `FTXUI`.
+
+The build tries to find an installed `ftxui` package first. If it is not available, `CMake` downloads `FTXUI` automatically via `FetchContent`.
+
+Example:
+
+```powershell
+cmake -S . -B build
+cmake --build build
+```
+
+## Run
+
+Run the program from the root of a Git repository:
+
+```powershell
+.\build\ttgg.exe
+```
+
+After assigning actions, press `Enter` to write `ttgg.sh`.
+
+## Assumptions and limitations
+
+- the program is assumed to be started in the root of a Git repository
+- file paths are currently assumed not to contain spaces
+- renamed files are not supported
+- copy states are not supported
+- unmerged/conflict states are not supported
+- mixed staged/unstaged states such as `MM`, `AM`, and `MD` are not supported
+
+If an unsupported state is detected, the program exits with an error and does not generate `ttgg.sh`.
