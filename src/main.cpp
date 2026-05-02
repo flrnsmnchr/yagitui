@@ -158,11 +158,10 @@ bool IsActionAllowed(const StatusEntry& entry, ActionKey action) {
   if (entry.status == "??") {
     return action == ActionKey::Stage || action == ActionKey::Delete;
   }
-  if (entry.status == " M") {
+  if (entry.status == " M" || entry.status == " D") {
     return action == ActionKey::Stage || action == ActionKey::Restore;
   }
-  if (entry.status == "M " || entry.status == "A " || entry.status == " D" ||
-      entry.status == "D ") {
+  if (entry.status == "M " || entry.status == "A " || entry.status == "D ") {
     return action == ActionKey::Restore;
   }
   return false;
@@ -271,7 +270,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
     auto help = vbox({
         text("Keys") | bold,
         text("Up/Down or j/k: move"),
-        text("s: git add for ?? and  M"),
+        text("s: git add for ??,  M and  D"),
         text("r: restore/unstage"),
         text("d: delete untracked file"),
         text("x: clear pending action"),
@@ -335,7 +334,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
     };
 
     if (event == Event::Character('s')) {
-      return assign_action(ActionKey::Stage, "Key s is only valid for ?? and  M");
+      return assign_action(ActionKey::Stage, "Key s is only valid for ??,  M and  D");
     }
     if (event == Event::Character('r')) {
       return assign_action(ActionKey::Restore, "Key r is not valid for this state");
