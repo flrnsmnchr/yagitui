@@ -5,7 +5,7 @@
 - The UI is keyboard-driven and file-oriented.
 - The user can assign actions to files by keystroke. Pressing a key records a pending action for later writing to a file. It does not execute the action immediately.
 - A file can have only one selected action at a time.
-- The program shall always write the generated commands to a file called `ttgg.sh`.
+- The program shall always write the generated commands to a file called `yagitui.sh`.
 - Only files should be shown.
 - For the current version, the program is assumed to be invoked from the root of a Git repository.
 - Already staged files must be shown and can be unstaged.
@@ -13,11 +13,11 @@
 - Renamed files are not supported in the current version.
 - If `git status --porcelain` returns no entries, the view shall be empty.
 - Each row shall show the exact output of `git status --porcelain`.
-- Each row shall show the Git command that would be written to `ttgg.sh` at the end of the line.
+- Each row shall show the Git command that would be written to `yagitui.sh` at the end of the line.
 - The currently selected line shall be highlighted.
 - The UI shall provide a key legend/help area.
 - If `git status --porcelain` fails, the program shall exit and display the Git error message.
-- If the program cannot write `ttgg.sh`, it shall exit with an error message.
+- If the program cannot write `yagitui.sh`, it shall exit with an error message.
 
 ## Simplified staging model
 
@@ -49,4 +49,4 @@ This includes at least:
 1. On startup, after parsing `git status --porcelain`, the program shall inspect all returned entries for unsupported states.
 2. If any unsupported state is detected, the program shall show an error message and terminate without presenting the interactive file selection UI.
 3. The error message shall identify the offending file or files and their status codes.
-4. The program shall not generate `ttgg.sh` when unsupported states are present.
+4. The program shall not generate `yagitui.sh` when unsupported states are present.

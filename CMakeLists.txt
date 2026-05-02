@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ttgg VERSION 0.1.0 LANGUAGES CXX)
+project(yagitui VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,11 +19,11 @@ if(NOT ftxui_FOUND)
   FetchContent_MakeAvailable(ftxui)
 endif()
 
-add_executable(ttgg
+add_executable(yagitui
   src/main.cpp
 )
 
-target_link_libraries(ttgg
+target_link_libraries(yagitui
   PRIVATE
     ftxui::screen
     ftxui::dom
@@ -31,5 +31,5 @@ target_link_libraries(ttgg
 )
 
 if(MINGW)
-  target_link_libraries(ttgg PRIVATE stdc++fs)
+  target_link_libraries(yagitui PRIVATE stdc++fs)
 endif()
