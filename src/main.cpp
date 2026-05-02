@@ -243,7 +243,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
   auto screen = ScreenInteractive::Fullscreen();
   int selected = 0;
   int exit_code = 0;
-  std::string status_message = "Enter: write ttgg.sh | q/Esc: quit without writing";
+  std::string status_message = "Enter: write file | q/Esc: quit without writing";
 
   auto component = Renderer([&] {
     std::vector<Element> rows;
@@ -272,11 +272,9 @@ int RunInteractive(std::vector<StatusEntry> entries) {
         text("Keys") | bold,
         text("Up/Down or j/k: move"),
         text("s: git add for ?? and  M"),
-        text("r: restore/unstage for supported states"),
+        text("r: restore/unstage"),
         text("d: delete untracked file"),
         text("x: clear pending action"),
-        text("Enter: write ttgg.sh"),
-        text("q or Esc: quit"),
     });
 
     return vbox({
