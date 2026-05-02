@@ -243,7 +243,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
   auto screen = ScreenInteractive::Fullscreen();
   int selected = 0;
   int exit_code = 0;
-  std::string status_message = "Enter: write file | q/Esc: quit without writing";
+  std::string status_message = " Enter: write file | q/Esc: quit without writing";
 
   auto component = Renderer([&] {
     std::vector<Element> rows;
@@ -302,15 +302,15 @@ int RunInteractive(std::vector<StatusEntry> entries) {
       return true;
     }
     if (event == Event::Character('q') || event == Event::Escape) {
-      status_message = "Exited without writing yagitui.sh";
+      status_message = " Exited without writing yagitui.ps1";
       exit_code = 0;
       screen.ExitLoopClosure()();
       return true;
     }
     if (event == Event::Return) {
       try {
-        WriteScript("yagitui.sh", entries);
-        status_message = "Wrote yagitui.sh";
+        WriteScript("yagitui.ps1", entries);
+        status_message = " Wrote yagitui.ps1";
         exit_code = 0;
       } catch (const std::exception& ex) {
         std::fprintf(stderr, "%s\n", ex.what());
@@ -330,7 +330,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
         return true;
       }
       entry.action = action;
-      status_message = "Action [" + ActionLabel(action) + "] recorded for " + entry.path;
+      status_message = " Action [" + ActionLabel(action) + "] recorded for " + entry.path;
       return true;
     };
 
@@ -345,7 +345,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
     }
     if (event == Event::Character('x')) {
       entries[selected].action = ActionKey::None;
-      status_message = "Cleared action for " + entries[selected].path;
+      status_message = " Cleared action for " + entries[selected].path;
       return true;
     }
     return false;
