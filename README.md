@@ -99,3 +99,4 @@ After assigning actions, press `Enter` to write `yagitui.sh`.
 - mixed staged/unstaged states such as `MM`, `AM`, and `MD` are not supported
 
 If an unsupported state is detected, the program exits with an error and does not generate `yagitui.sh`.
+
