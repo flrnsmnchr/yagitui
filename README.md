@@ -2,7 +2,7 @@
 
 `yagitui` is a small interactive terminal utility for preparing Git commands from `git status --porcelain`.
 
-The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `q` or `Esc` writes the selected commands to `yagitui.ps1` without executing them.
+The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
 
 ## Current scope
 
@@ -38,12 +38,13 @@ The program records pending actions by key press. It does not execute them immed
 - `s`
   - on `??`: generates `git add <file>`
   - on ` M`: generates `git add <file>`
+  - on ` D`: generates `git add <file>`
 - `r`
   - on ` M`: generates `git restore <file>`
   - on `M `: generates `git restore --staged <file>`
   - on `A `: generates `git restore --staged <file>`
   - on ` D`: generates `git restore <file>`
-  - on `D `: generates `git restore --staged <file> && git restore <file>`
+  - on `D `: generates `git restore --staged <file>; git restore <file>`
 - `d`
   - on `??`: generates `rm <file>`
 - `x`
@@ -64,7 +65,8 @@ Default navigation:
 - `Up` / `Down`
 - `j` / `k`
 - `Enter` executes the selected commands directly
-- `q` or `Esc` writes `yagitui.ps1` without executing
+- `q` writes `yagitui.ps1` without executing
+- `Esc` exits without executing or writing
 
 ## Build
 
@@ -87,7 +89,7 @@ Run the program from the root of a Git repository:
 .\build\yagitui.exe
 ```
 
-After assigning actions, press `Enter` to execute the selected commands directly, or press `q` / `Esc` to write `yagitui.ps1` instead.
+After assigning actions, press `Enter` to execute the selected commands directly, press `q` to write `yagitui.ps1`, or press `Esc` to exit without action.
 
 ## Assumptions and limitations
 

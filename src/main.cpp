@@ -262,7 +262,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
   auto screen = ScreenInteractive::Fullscreen();
   int selected = 0;
   int exit_code = 0;
-  std::string status_message = " Enter: execute commands | q/Esc: write yagitui.ps1";
+  std::string status_message = " Enter: execute commands | q: write yagitui.ps1 | Esc: cancel";
 
   auto component = Renderer([&] {
     std::vector<Element> rows;
@@ -294,6 +294,9 @@ int RunInteractive(std::vector<StatusEntry> entries) {
         text("r: restore/unstage"),
         text("d: delete untracked file"),
         text("x: clear pending action"),
+        text("Enter: execute commands"),
+        text("q: write yagitui.ps1"),
+        text("Esc: exit without action"),
     });
 
     return vbox({
@@ -320,7 +323,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
       }
       return true;
     }
-    if (event == Event::Character('q') || event == Event::Escape) {
+    if (event == Event::Character('q')) {
       try {
         WriteScript("yagitui.ps1", entries);
         status_message = " Wrote yagitui.ps1 without executing";
@@ -329,6 +332,12 @@ int RunInteractive(std::vector<StatusEntry> entries) {
         std::fprintf(stderr, "%s\n", ex.what());
         exit_code = 1;
       }
+      screen.ExitLoopClosure()();
+      return true;
+    }
+    if (event == Event::Escape) {
+      status_message = " Exited without executing or writing";
+      exit_code = 0;
       screen.ExitLoopClosure()();
       return true;
     }

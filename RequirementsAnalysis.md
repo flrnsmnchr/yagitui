@@ -6,7 +6,8 @@
 - The user can assign actions to files by keystroke. Pressing a key records a pending action for later writing to a file. It does not execute the action immediately.
 - A file can have only one selected action at a time.
 - If `Enter` is pressed, the program shall execute the selected commands directly within the program.
-- If `q` or `Esc` is pressed, the program shall write the selected commands to a file called `yagitui.ps1` and shall not execute them.
+- If `q` is pressed, the program shall write the selected commands to a file called `yagitui.ps1` and shall not execute them.
+- If `Esc` is pressed, the program shall terminate without executing commands and without writing `yagitui.ps1`.
 - Only files should be shown.
 - For the current version, the program is assumed to be invoked from the root of a Git repository.
 - Already staged files must be shown and can be unstaged.
@@ -26,11 +27,11 @@ To simplify the action matrix and reduce ambiguity, the tool shall assume that a
 
 ### Supported states under this rule
 
-- `??` = untracked file (possible actions/keys: "a" => "git add", "d" => simply delete file)
+- `??` = untracked file (possible actions/keys: "s" => "git add", "d" => simply delete file)
 - ` M` = modified unstaged tracked file (possible actions/keys: "s" => "git add", "r" => "git restore")
 - `M ` = modified staged tracked file (possible actions/keys: "r" => "git restore --staged <file>")
 - `A ` = newly added staged file (possible actions/keys: "r" => "git restore --staged <file>")
-- ` D` = deleted unstaged tracked file (possible actions/keys: "r" => "git restore <file>")
+- ` D` = deleted unstaged tracked file (possible actions/keys: "s" => "git add", "r" => "git restore <file>")
 - `D ` = deleted staged tracked file (possible actions/keys: "r" => "git restore --staged <file>; git restore <file>")
 
 ### Unsupported states under this rule
