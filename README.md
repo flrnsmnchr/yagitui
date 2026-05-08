@@ -2,7 +2,7 @@
 
 `yagitui` is a small interactive terminal utility for preparing Git commands from `git status --porcelain`.
 
-The program does not execute Git commands on its own. It lets the user assign actions to supported files in a fullscreen TUI and writes the resulting shell commands to `yagitui.sh`.
+The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `q` or `Esc` writes the selected commands to `yagitui.ps1` without executing them.
 
 ## Current scope
 
@@ -14,9 +14,9 @@ Version 1 is intentionally limited:
 - reads `git status --porcelain`
 - shows one row per Git status entry
 - shows the exact porcelain line
-- shows the command that would be written for the current selection
-- writes commands to `yagitui.sh`
-- never executes the commands itself
+- shows the command that would be executed or written for the current selection
+- executes commands directly on `Enter`
+- writes commands to `yagitui.ps1` on `q` or `Esc`
 
 ## Supported Git states
 
@@ -55,7 +55,7 @@ The program records pending actions by key press. It does not execute them immed
 - current row is highlighted
 - each row shows:
   - the exact `git status --porcelain` line
-  - the command that would be written to `yagitui.sh`
+  - the command that would be executed or written to `yagitui.ps1`
 - a help area shows the available keys
 - if there are no changed files, the view is empty except for the surrounding UI
 
@@ -63,8 +63,8 @@ Default navigation:
 
 - `Up` / `Down`
 - `j` / `k`
-- `Enter` writes `yagitui.sh`
-- `q` or `Esc` exits without writing
+- `Enter` executes the selected commands directly
+- `q` or `Esc` writes `yagitui.ps1` without executing
 
 ## Build
 
@@ -87,7 +87,7 @@ Run the program from the root of a Git repository:
 .\build\yagitui.exe
 ```
 
-After assigning actions, press `Enter` to write `yagitui.sh`.
+After assigning actions, press `Enter` to execute the selected commands directly, or press `q` / `Esc` to write `yagitui.ps1` instead.
 
 ## Assumptions and limitations
 
@@ -98,5 +98,4 @@ After assigning actions, press `Enter` to write `yagitui.sh`.
 - unmerged/conflict states are not supported
 - mixed staged/unstaged states such as `MM`, `AM`, and `MD` are not supported
 
-If an unsupported state is detected, the program exits with an error and does not generate `yagitui.sh`.
-
+If an unsupported state is detected, the program exits with an error and does not execute commands or generate `yagitui.ps1`.
