@@ -4,6 +4,7 @@
 
 The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
 
+
 ## Current scope
 
 Version 1 is intentionally limited:

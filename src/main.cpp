@@ -37,6 +37,7 @@ using ftxui::vbox;
 using ftxui::xflex;
 using ftxui::yflex;
 
+
 struct CommandResult {
   int exit_code = -1;
   std::string output;
@@ -289,14 +290,10 @@ int RunInteractive(std::vector<StatusEntry> entries) {
 
     auto help = vbox({
         text("Keys") | bold,
-        text("Up/Down or j/k: move"),
-        text("s: git add for ??,  M and  D"),
-        text("r: restore/unstage"),
-        text("d: delete untracked file"),
-        text("x: clear pending action"),
-        text("Enter: execute commands"),
-        text("q: write yagitui.ps1"),
-        text("Esc: exit without action"),
+        text("s:     git add for ??,  M and  D    | r:       restore/unstage"),
+        text("d:     delete untracked file        | x:       clear pending action"),
+        text("q:     write yagitui.ps1            | Esc:     exit without action"),
+        text("Enter: execute commands             | ↑/↓ j/k: move"),
     });
 
     return vbox({
