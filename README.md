@@ -12,11 +12,15 @@ Version 1 is intentionally limited:
 - intended for Windows 11
 - build system based on `CMake` and `g++` / `MinGW64`
 - reads `git status --porcelain`
+- runs inside a Git working tree
+- shows only files
 - shows one row per Git status entry
 - shows the exact porcelain line
 - shows the command that would be executed or written for the current selection
+- shows already staged files and allows them to be unstaged
 - executes commands directly on `Enter`
-- writes commands to `yagitui.ps1` on `q` or `Esc`
+- writes commands to `yagitui.ps1` on `q`
+- exits without action on `Esc`
 
 ## Supported Git states
 
@@ -30,6 +34,14 @@ The first version only supports these porcelain states:
 - `D ` deleted staged tracked file
 
 Any other state causes the program to abort before the interactive UI is shown.
+
+Unsupported states include at least:
+
+- mixed staged/unstaged states such as `MM`, `AM`, and `MD`
+- rename states such as `R `, `RM`, and `RD`
+- copy states such as `C `, `CM`, and `CD`
+- unmerged/conflict states such as `DD`, `AU`, `UD`, `UA`, `DU`, `AA`, and `UU`
+- ignored entries such as `!!`
 
 ## Supported actions
 
@@ -59,6 +71,7 @@ The program records pending actions by key press. It does not execute them immed
   - the command that would be executed or written to `yagitui.ps1`
 - a help area shows the available keys
 - if there are no changed files, the view is empty except for the surrounding UI
+- only one action can be recorded per file at a time
 
 Default navigation:
 
@@ -90,6 +103,14 @@ Run the program from the root of a Git repository:
 ```
 
 After assigning actions, press `Enter` to execute the selected commands directly, press `q` to write `yagitui.ps1`, or press `Esc` to exit without action.
+
+## Error handling
+
+- if `git status --porcelain` fails, the program exits and shows the Git error message
+- if an unsupported state is detected, the program exits before showing the interactive UI
+- if unsupported states are present, the program neither executes commands nor writes `yagitui.ps1`
+- if `yagitui.ps1` cannot be written, the program exits with an error message
+- when unsupported states are detected, the error output identifies the offending files and their status codes
 
 ## Assumptions and limitations
 
