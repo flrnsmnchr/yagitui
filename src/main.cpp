@@ -342,6 +342,18 @@ int RunInteractive(std::vector<StatusEntry> entries) {
       try {
         ExecuteCommands(entries);
         status_message = " Executed selected commands";
+        exit_code = 4;
+      } catch (const std::exception& ex) {
+        std::fprintf(stderr, "%s\n", ex.what());
+        exit_code = 1;
+      }
+      screen.ExitLoopClosure()();
+      return true;
+    }    
+    if (event == Event::Character('c')) {
+      try {
+        ExecuteCommands(entries);
+        status_message = " Executed selected commands";
         exit_code = 0;
       } catch (const std::exception& ex) {
         std::fprintf(stderr, "%s\n", ex.what());
