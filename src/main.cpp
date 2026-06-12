@@ -290,10 +290,9 @@ int RunInteractive(std::vector<StatusEntry> entries) {
 
     auto help = vbox({
         text("Keys") | bold,
-        text("s:     git add for ??,  M and  D    | r:       restore/unstage"),
-        text("d:     delete untracked file        | x:       clear pending action"),
-        text("q:     write yagitui.ps1            | Esc:     exit without action"),
-        text("Enter: execute commands             | ↑/↓ j/k: move"),
+        text("s:     git add for ??,  M and  D    | r:       restore/unstage      | Esc:   exit without action"),
+        text("d:     delete untracked file        | x:       clear pending action | Enter: execute commands (lastexitcode 4)"),
+        text("q:     write yagitui.ps1            | ↑/↓ j/k: move                 | c:     execute commands (lastexitcode 0)"),
     });
 
     return vbox({
