@@ -324,7 +324,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
       try {
         WriteScript("yagitui.ps1", entries);
         status_message = " Wrote yagitui.ps1 without executing";
-        exit_code = 0;
+        exit_code = 2;
       } catch (const std::exception& ex) {
         std::fprintf(stderr, "%s\n", ex.what());
         exit_code = 1;
@@ -334,7 +334,7 @@ int RunInteractive(std::vector<StatusEntry> entries) {
     }
     if (event == Event::Escape) {
       status_message = " Exited without executing or writing";
-      exit_code = 0;
+      exit_code = 3;
       screen.ExitLoopClosure()();
       return true;
     }
