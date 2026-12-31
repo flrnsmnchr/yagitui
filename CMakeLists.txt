@@ -2,9 +2,17 @@ cmake_minimum_required(VERSION 3.20)
 
 project(yagitui VERSION 0.1.0 LANGUAGES CXX)
 
+if(NOT WIN32)
+  message(FATAL_ERROR "yagitui only supports Windows")
+endif()
+
+option(YAGITUI_BUILD_TESTS "Build the regression tests (needs Python 3)" ON)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# --- FTXUI: use an installed package, otherwise download it ---
 
 include(FetchContent)
 
@@ -19,9 +27,20 @@ if(NOT ftxui_FOUND)
   FetchContent_MakeAvailable(ftxui)
 endif()
 
+# --- Program ---
+
 add_executable(yagitui
+  src/console.cpp
+  src/file_entry.cpp
+  src/git_process.cpp
   src/main.cpp
+  src/operations.cpp
+  src/powershell.cpp
+  src/repository.cpp
+  src/ui.cpp
 )
+
+target_compile_definitions(yagitui PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 
 target_link_libraries(yagitui
   PRIVATE
@@ -34,4 +53,11 @@ if(MINGW)
   target_compile_options(yagitui PRIVATE -Wall -Wextra)
   # Run without the MinGW runtime DLLs on PATH.
   target_link_options(yagitui PRIVATE -static)
+endif()
+
+# --- Tests ---
+
+if(YAGITUI_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
 endif()

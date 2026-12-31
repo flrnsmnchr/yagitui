@@ -104,6 +104,33 @@ cmake -S . -B build
 cmake --build build
 ```
 
+## Tests
+
+The regression tests need Python 3 (no extra packages) and Windows 10 1809 or newer. They are built together with the program:
+
+```powershell
+ctest --test-dir build -j 6 --output-on-failure
+```
+
+Each test creates a temporary Git repository, starts the real `yagitui.exe` in an invisible console, presses keys and checks the repository afterwards. A new `tests/test_*.py` file is picked up automatically.
+
+To build without tests, configure with `-DYAGITUI_BUILD_TESTS=OFF`.
+
+## Source code
+
+| File | Purpose |
+| ---- | ------- |
+| `src/main.cpp` | overall flow and exit codes |
+| `src/ui.*` | fullscreen UI: drawing and keys |
+| `src/file_entry.*` | file states and the actions allowed on them |
+| `src/operations.*` | turns actions into commands and executes them |
+| `src/powershell.*` | preview text and `yagitui.ps1` |
+| `src/repository.*` | reads the repository status |
+| `src/git_process.*` | starts `git.exe` |
+| `src/console.*` | Windows console settings |
+| `tests/yagitui_testcase.py` | shared base of all tests |
+| `tests/console_driver.cpp` | invisible console that presses the keys |
+
 ## Run
 
 Run the program inside a Git repository:
