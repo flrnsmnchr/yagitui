@@ -84,12 +84,20 @@ If `Enter` or `c` would delete a file or discard unstaged changes, the program a
 | 3 | `Esc` or `Ctrl+C`: cancelled |
 | 4 | `Enter`: commands executed |
 
-`c` also returns 0 if no action was selected, because files may already be staged. Example:
+`c` also returns 0 if no action was selected, because files may already be staged.
+
+## Commit wrapper
+
+`scripts/yagitui-commit.ps1` starts `yagitui` and runs `git commit` if you leave it with `c`. The build copies the script next to `yagitui.exe`; keep both files in the same folder. Run it inside a Git repository:
 
 ```powershell
-yagitui
-if ($LASTEXITCODE -eq 0) { git commit }
+yagitui-commit.ps1
+yagitui-commit.ps1 -m "my message"
 ```
+
+Without a message, Git opens its editor. All arguments are passed on to `git commit`.
+
+The wrapper returns the exit code of `git commit`, or the exit code of `yagitui` if no commit was started.
 
 ## Build
 
@@ -128,6 +136,7 @@ To build without tests, configure with `-DYAGITUI_BUILD_TESTS=OFF`.
 | `src/repository.*` | reads the repository status |
 | `src/git_process.*` | starts `git.exe` |
 | `src/console.*` | Windows console settings |
+| `scripts/yagitui-commit.ps1` | wrapper that commits after `c` |
 | `tests/yagitui_testcase.py` | shared base of all tests |
 | `tests/console_driver.cpp` | invisible console that presses the keys |
 

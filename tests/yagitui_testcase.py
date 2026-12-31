@@ -41,6 +41,22 @@ LEAVE_ALTERNATE_SCREEN = "\x1b[?1049l"
 ESCAPE_SEQUENCE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07")
 
 
+def find_git_folder():
+    """The folder of git.exe that Git for Windows puts on PATH.
+
+    In Git Bash, "git" is an internal git.exe instead. That one crashes when it
+    starts an editor and sh.exe is not on PATH.
+    """
+    exec_path = subprocess.run(
+        ["git", "--exec-path"], capture_output=True, encoding="utf-8", check=True
+    ).stdout.strip()
+    # The exec path is <installation>/mingw64/libexec/git-core.
+    public_folder = Path(exec_path).parents[2] / "cmd"
+    if (public_folder / "git.exe").exists():
+        return public_folder
+    return Path(shutil.which("git")).parent
+
+
 class YagituiResult:
     def __init__(self, exit_code, raw_output):
         self.exit_code = exit_code
@@ -85,7 +101,7 @@ class YagituiTestCase(unittest.TestCase):
             map(str, [
                 system / "System32",
                 system / "System32" / "WindowsPowerShell" / "v1.0",
-                Path(shutil.which("git")).parent,
+                find_git_folder(),
             ])
         )
         return env
@@ -125,10 +141,11 @@ class YagituiTestCase(unittest.TestCase):
 
     # --- Running yagitui ---
 
-    def run_yagitui(self, *keys, cwd=None, env=None):
+    def run_yagitui(self, *keys, cwd=None, env=None, program=YAGITUI_EXE):
+        """Presses the keys in yagitui, or in a `program` that starts yagitui."""
         output_file = self.temp / "console-output.txt"
         driver = subprocess.run(
-            [CONSOLE_DRIVER_EXE, output_file, YAGITUI_EXE, *keys],
+            [CONSOLE_DRIVER_EXE, output_file, program, *keys],
             cwd=cwd or self.repo,
             env=env or self.env,
             capture_output=True,
