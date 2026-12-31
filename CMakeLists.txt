@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 
+if(CMAKE_GENERATOR MATCHES "Ninja")
+  # Ninja prints "Re-running CMake..." without a line break. End that line here,
+  # so that the first message of CMake does not continue it.
+  message("")
+endif()
+
 project(yagitui VERSION 0.1.0 LANGUAGES CXX)
 
 if(NOT WIN32)
