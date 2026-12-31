@@ -2,7 +2,7 @@
 
 `yagitui` is a small interactive terminal utility for preparing Git commands from `git status --porcelain`.
 
-The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
+The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` or `c` executes the selected commands directly. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
 
 ![Screenshot](README.Screenshot.png)
 
@@ -11,77 +11,85 @@ The program lets the user assign actions to supported files in a fullscreen TUI.
 Version 1 is intentionally limited:
 
 - C++ application with a TUI built using `FTXUI`
-- intended for Windows 11
+- Windows only, intended for Windows 11
 - build system based on `CMake` and `g++` / `MinGW64`
 - reads `git status --porcelain`
-- runs inside a Git working tree
-- shows only files
+- runs anywhere inside a Git working tree
+- shows only files; files in untracked folders are listed individually
 - shows one row per Git status entry
-- shows the exact porcelain line
 - shows the command that would be executed or written for the current selection
 - shows already staged files and allows them to be unstaged
-- executes commands directly on `Enter`
-- writes commands to `yagitui.ps1` on `q`
-- exits without action on `Esc`
 
 ## Supported Git states
 
-The first version only supports these porcelain states:
+Actions are available for these porcelain states:
 
 - `??` untracked file
 - ` M` modified unstaged tracked file
 - `M ` modified staged tracked file
+- `MM` modified staged file with further unstaged changes
 - `A ` newly added staged file
+- `AM` newly added staged file with further unstaged changes
 - ` D` deleted unstaged tracked file
 - `D ` deleted staged tracked file
 
-Any other state causes the program to abort before the interactive UI is shown.
+Files in any other state, such as conflicts (`UU`, `AA`, ...), are shown as `(not supported)`. No action can be assigned to them.
 
-Unsupported states include at least:
-
-- mixed staged/unstaged states such as `MM`, `AM`, and `MD`
-- rename states such as `R `, `RM`, and `RD`
-- copy states such as `C `, `CM`, and `CD`
-- unmerged/conflict states such as `DD`, `AU`, `UD`, `UA`, `DU`, `AA`, and `UU`
-- ignored entries such as `!!`
+Renames are shown as a deleted file and an added file.
 
 ## Supported actions
 
 The program records pending actions by key press. It does not execute them immediately.
 
 - `s`
-  - on `??`: generates `git add <file>`
-  - on ` M`: generates `git add <file>`
-  - on ` D`: generates `git add <file>`
+  - on `??`, ` M`, ` D`, `MM` and `AM`: `git add -- <file>`
 - `r`
-  - on ` M`: generates `git restore <file>`
-  - on `M `: generates `git restore --staged <file>`
-  - on `A `: generates `git restore --staged <file>`
-  - on ` D`: generates `git restore <file>`
-  - on `D `: generates `git restore --staged <file>; git restore <file>`
+  - on ` M`: `git restore -- <file>`
+  - on ` D`: `git restore -- <file>`
+  - on `M `: `git restore --staged -- <file>`
+  - on `A `: `git restore --staged -- <file>`
+  - on `D `: `git restore --staged --worktree -- <file>`, or only `--staged` if the file still exists on disk
+  - on staged files in a repository without commits: `git rm --cached -- <file>`
 - `d`
-  - on `??`: generates `rm <file>`
+  - on `??`: `Remove-Item -LiteralPath <file>` (nested Git repositories cannot be deleted)
 - `x`
   - clears the pending action for the selected row
+
+The commands are shown in PowerShell syntax. When they are executed directly, `yagitui` calls `git` and deletes files itself, without a shell. File names are always taken literally, including spaces and characters such as `[`, `$` or `;`.
 
 ## UI behavior
 
 - fullscreen terminal UI
-- current row is highlighted
-- each row shows:
-  - the exact `git status --porcelain` line
-  - the command that would be executed or written to `yagitui.ps1`
+- current row is highlighted, long lists scroll
 - a help area shows the available keys
-- if there are no changed files, the view is empty except for the surrounding UI
 - only one action can be recorded per file at a time
 
-Default navigation:
+Navigation and exit:
 
-- `Up` / `Down`
-- `j` / `k`
-- `Enter` executes the selected commands directly
-- `q` writes `yagitui.ps1` without executing
-- `Esc` exits without executing or writing
+- `Up` / `Down` or `j` / `k` move the selection
+- `Enter` executes the selected commands
+- `c` executes the selected commands and signals "commit" through the exit code
+- `q` writes `yagitui.ps1` to the current directory without executing
+- `Esc` or `Ctrl+C` exits without executing or writing
+
+If `Enter` or `c` would delete a file or discard unstaged changes, the program asks for confirmation (`y` / `n`) first.
+
+## Exit codes
+
+| Code | Meaning |
+| ---- | ------- |
+| 0 | `c`: commands executed, the caller should commit |
+| 1 | error |
+| 2 | `q`: `yagitui.ps1` written |
+| 3 | `Esc` or `Ctrl+C`: cancelled |
+| 4 | `Enter`: commands executed |
+
+`c` also returns 0 if no action was selected, because files may already be staged. Example:
+
+```powershell
+yagitui
+if ($LASTEXITCODE -eq 0) { git commit }
+```
 
 ## Build
 
@@ -98,29 +106,16 @@ cmake --build build
 
 ## Run
 
-Run the program from the root of a Git repository:
+Run the program inside a Git repository:
 
 ```powershell
 .\build\yagitui.exe
 ```
 
-After assigning actions, press `Enter` to execute the selected commands directly, press `q` to write `yagitui.ps1`, or press `Esc` to exit without action.
-
 ## Error handling
 
-- if `git status --porcelain` fails, the program exits and shows the Git error message
-- if an unsupported state is detected, the program exits before showing the interactive UI
-- if unsupported states are present, the program neither executes commands nor writes `yagitui.ps1`
+- if a Git command fails, the program shows the Git error message and exits with code 1
+- if a selected command fails, the remaining commands are not executed; the message states how many were executed before
+- `yagitui.ps1` also stops at the first command that fails
 - if `yagitui.ps1` cannot be written, the program exits with an error message
-- when unsupported states are detected, the error output identifies the offending files and their status codes
-
-## Assumptions and limitations
-
-- the program is assumed to be started in the root of a Git repository
-- file paths are currently assumed not to contain spaces
-- renamed files are not supported
-- copy states are not supported
-- unmerged/conflict states are not supported
-- mixed staged/unstaged states such as `MM`, `AM`, and `MD` are not supported
-
-If an unsupported state is detected, the program exits with an error and does not execute commands or generate `yagitui.ps1`.
+- `git.exe` is only searched on `PATH`, never in the current directory

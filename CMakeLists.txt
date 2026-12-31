@@ -31,5 +31,7 @@ target_link_libraries(yagitui
 )
 
 if(MINGW)
-  target_link_libraries(yagitui PRIVATE stdc++fs)
+  target_compile_options(yagitui PRIVATE -Wall -Wextra)
+  # Run without the MinGW runtime DLLs on PATH.
+  target_link_options(yagitui PRIVATE -static)
 endif()
