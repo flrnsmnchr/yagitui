@@ -305,4 +305,7 @@ class UserInterface {
 
 }  // namespace
 
-UserChoice RunUserInterface(Repository& repository) { return UserInterface(repository).Run(); }
+UserChoice RunUserInterface(Repository& repository) {
+  const RestoreConsoleOutputMode restore_console_output_mode;
+  return UserInterface(repository).Run();
+}

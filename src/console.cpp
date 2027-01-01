@@ -4,6 +4,16 @@
 
 void UseUtf8ConsoleOutput() { SetConsoleOutputCP(CP_UTF8); }
 
+RestoreConsoleOutputMode::RestoreConsoleOutputMode() {
+  is_console_ = GetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), &original_mode_) != 0;
+}
+
+RestoreConsoleOutputMode::~RestoreConsoleOutputMode() {
+  if (is_console_) {
+    SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), original_mode_);
+  }
+}
+
 CtrlCAsKeyPress::CtrlCAsKeyPress() {
   const HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
   if (!GetConsoleMode(input, &original_mode_)) {

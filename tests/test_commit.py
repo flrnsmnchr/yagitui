@@ -105,6 +105,12 @@ class CommitTest(YagituiTestCase):
         self.assertIn("rejected by hook", result.after_exit)
         self.assert_nothing_committed()
 
+    def test_output_lines_start_in_the_first_column(self):
+        result = self.run_yagitui("s", "c", *"message", "Enter")
+        self.assertIn("1 file changed", result.after_exit)
+        # A line feed without carriage return continues below the previous line.
+        self.assertNotRegex(result.after_exit, r"(?<!\r)\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -151,7 +151,7 @@ class YagituiTestCase(unittest.TestCase):
             encoding="utf-8",
         )
         self.assertEqual(driver.returncode, 0, driver.stderr)
-        return YagituiResult(int(driver.stdout), output_file.read_text("utf-8", "replace"))
+        return YagituiResult(int(driver.stdout), output_file.read_bytes().decode("utf-8", "replace"))
 
     def keys_to_select(self, name):
         """The key presses that move the selection from the first row to `name`."""
