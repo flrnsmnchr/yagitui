@@ -104,3 +104,11 @@ void ExecuteAllOperations(const Repository& repository) {
     ++executed;
   }
 }
+
+bool Commit(const std::string& message) {
+  std::vector<std::string> args = {"commit"};
+  if (!message.empty()) {
+    args.push_back("--message=" + message);
+  }
+  return RunGitInTerminal(args) == 0;
+}

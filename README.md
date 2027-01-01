@@ -2,7 +2,7 @@
 
 `yagitui` is a small interactive terminal utility for preparing Git commands from `git status --porcelain`.
 
-The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` or `c` executes the selected commands directly. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
+The program lets the user assign actions to supported files in a fullscreen TUI. Pressing `Enter` executes the selected commands directly. Pressing `c` executes them and creates a commit. Pressing `q` writes the selected commands to `yagitui.ps1` without executing them. Pressing `Esc` exits without executing or writing anything.
 
 ![Screenshot](README.Screenshot.png)
 
@@ -68,36 +68,32 @@ Navigation and exit:
 
 - `Up` / `Down` or `j` / `k` move the selection
 - `Enter` executes the selected commands
-- `c` executes the selected commands and signals "commit" through the exit code
+- `c` asks for a commit message, executes the selected commands and runs `git commit`
 - `q` writes `yagitui.ps1` to the current directory without executing
 - `Esc` or `Ctrl+C` exits without executing or writing
 
 If `Enter` or `c` would delete a file or discard unstaged changes, the program asks for confirmation (`y` / `n`) first.
 
+## Commit message
+
+After `c`, an input line for the commit message opens at the bottom of the screen:
+
+- `Enter` executes the selected commands and commits with this message
+- `Enter` on an empty line does the same, but Git opens its editor for the message, e.g. to write several lines
+- `Esc` returns to the list, nothing has been executed
+- `Ctrl+C` exits without executing
+
+The commit contains everything that is staged, including files that were staged before `yagitui` was started. If a selected command fails, there is no commit. If the commit itself fails or is cancelled in the editor, the selected commands have already been executed.
+
 ## Exit codes
 
 | Code | Meaning |
 | ---- | ------- |
-| 0 | `c`: commands executed, the caller should commit |
-| 1 | error |
+| 0 | `c`: commands executed and committed |
+| 1 | error, or `c` did not create a commit |
 | 2 | `q`: `yagitui.ps1` written |
 | 3 | `Esc` or `Ctrl+C`: cancelled |
 | 4 | `Enter`: commands executed |
-
-`c` also returns 0 if no action was selected, because files may already be staged.
-
-## Commit wrapper
-
-`scripts/yagitui-commit.ps1` starts `yagitui` and runs `git commit` if you leave it with `c`. The build copies the script next to `yagitui.exe`; keep both files in the same folder. Run it inside a Git repository:
-
-```powershell
-yagitui-commit.ps1
-yagitui-commit.ps1 -m "my message"
-```
-
-Without a message, Git opens its editor. All arguments are passed on to `git commit`.
-
-The wrapper returns the exit code of `git commit`, or the exit code of `yagitui` if no commit was started.
 
 ## Build
 
@@ -136,7 +132,6 @@ To build without tests, configure with `-DYAGITUI_BUILD_TESTS=OFF`.
 | `src/repository.*` | reads the repository status |
 | `src/git_process.*` | starts `git.exe` |
 | `src/console.*` | Windows console settings |
-| `scripts/yagitui-commit.ps1` | wrapper that commits after `c` |
 | `tests/yagitui_testcase.py` | shared base of all tests |
 | `tests/console_driver.cpp` | invisible console that presses the keys |
 

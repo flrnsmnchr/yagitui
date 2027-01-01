@@ -24,3 +24,8 @@ std::vector<Operation> PlanAllOperations(const Repository& repository);
 // Executes all pending actions. Stops at the first failure and throws an error
 // that names the failed command and how many were executed before it.
 void ExecuteAllOperations(const Repository& repository);
+
+// Commits what is staged. If the message is empty, git opens its editor for it.
+// Git shows its output, including errors, directly in the terminal.
+// Returns false if nothing was committed.
+bool Commit(const std::string& message);

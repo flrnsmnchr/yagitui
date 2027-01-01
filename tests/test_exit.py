@@ -6,7 +6,6 @@ from yagitui_testcase import (
     CANCELLED,
     ERROR,
     EXECUTED,
-    EXECUTED_FOR_COMMIT,
     YagituiTestCase,
 )
 
@@ -15,7 +14,6 @@ class ExitCodeTest(YagituiTestCase):
     def test_exit_codes(self):
         self.write("file")
         for key, expected in {
-            "c": EXECUTED_FOR_COMMIT,
             "Enter": EXECUTED,
             "Esc": CANCELLED,
             "Ctrl+C": CANCELLED,
@@ -40,7 +38,7 @@ class ConfirmationTest(YagituiTestCase):
 
     def test_ctrl_c_cancels(self):
         self.write("file")
-        result = self.run_yagitui("d", "c", "Ctrl+C")
+        result = self.run_yagitui("d", "Enter", "Ctrl+C")
         self.assertEqual(result.exit_code, CANCELLED)
         self.assertTrue(self.exists("file"))
 
@@ -50,7 +48,7 @@ class ErrorTest(YagituiTestCase):
         self.write("1-delete")
         self.write("2-stage")
         self.lock_index()
-        result = self.run_yagitui("d", "Down", "s", "c", "y")
+        result = self.run_yagitui("d", "Down", "s", "Enter", "y")
         self.assertEqual(result.exit_code, ERROR)
         self.assertIn("git add -- 2-stage", result.after_exit)
         self.assertIn("index.lock", result.after_exit)

@@ -1,4 +1,4 @@
-// Runs git and captures what it prints.
+// Runs git.
 #pragma once
 
 #include <string>
@@ -15,9 +15,14 @@ struct GitResult {
   std::string ErrorMessage() const;
 };
 
-// Starts git directly, without a shell, so that file names in `args` are never
-// interpreted. All strings are UTF-8. Throws if git cannot be started; a git
-// command that fails is reported through the result.
+// Both functions start git directly, without a shell, so that file names and
+// messages in `args` are never interpreted. All strings are UTF-8. They throw if
+// git cannot be started; a git command that fails is reported through the result.
+
+// Captures what git prints. Git cannot ask the user anything.
 GitResult RunGit(const std::vector<std::string>& args);
+
+// Lets git use the terminal, e.g. for an editor. Returns its exit code.
+unsigned long RunGitInTerminal(const std::vector<std::string>& args);
 
 std::string TrimTrailingNewlines(std::string value);

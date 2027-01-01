@@ -146,6 +146,47 @@ std::wstring BuildCommandLine(const fs::path& program, const std::vector<std::st
   return command_line;
 }
 
+// A started git process.
+class GitProcess {
+ public:
+  GitProcess(const std::vector<std::string>& args, STARTUPINFOW& startup) {
+    static const fs::path git = FindGit();
+    std::wstring command_line = BuildCommandLine(git, args);
+
+    PROCESS_INFORMATION info{};
+    constexpr BOOL kInheritHandles = TRUE;
+    if (!CreateProcessW(git.c_str(), command_line.data(), nullptr, nullptr, kInheritHandles, 0,
+                        nullptr, nullptr, &startup, &info)) {
+      ThrowWindowsError("failed to start git");
+    }
+    CloseHandle(info.hThread);
+    *process_.Address() = info.hProcess;
+  }
+
+  unsigned long WaitForExitCode() const {
+    DWORD exit_code = 1;
+    WaitForSingleObject(process_.Get(), INFINITE);
+    GetExitCodeProcess(process_.Get(), &exit_code);
+    return exit_code;
+  }
+
+ private:
+  Handle process_;
+};
+
+// While an object of this class exists, Ctrl+C does not end this program. Git
+// and its editor still receive it and decide themselves what to do.
+class LeaveCtrlCToGit {
+ public:
+  LeaveCtrlCToGit() { SetConsoleCtrlHandler(IgnoreCtrlC, TRUE); }
+  ~LeaveCtrlCToGit() { SetConsoleCtrlHandler(IgnoreCtrlC, FALSE); }
+  LeaveCtrlCToGit(const LeaveCtrlCToGit&) = delete;
+  LeaveCtrlCToGit& operator=(const LeaveCtrlCToGit&) = delete;
+
+ private:
+  static BOOL WINAPI IgnoreCtrlC(DWORD event) { return event == CTRL_C_EVENT; }
+};
+
 }  // namespace
 
 std::string GitResult::ErrorMessage() const {
@@ -154,9 +195,6 @@ std::string GitResult::ErrorMessage() const {
 }
 
 GitResult RunGit(const std::vector<std::string>& args) {
-  static const fs::path git = FindGit();
-  std::wstring command_line = BuildCommandLine(git, args);
-
   OutputPipe output;
   OutputPipe error;
   SECURITY_ATTRIBUTES inheritable = InheritableByChild();
@@ -170,14 +208,7 @@ GitResult RunGit(const std::vector<std::string>& args) {
   startup.hStdOutput = output.write_end.Get();
   startup.hStdError = error.write_end.Get();
 
-  PROCESS_INFORMATION info{};
-  constexpr BOOL kInheritHandles = TRUE;
-  if (!CreateProcessW(git.c_str(), command_line.data(), nullptr, nullptr, kInheritHandles, 0,
-                      nullptr, nullptr, &startup, &info)) {
-    ThrowWindowsError("failed to start git");
-  }
-  const Handle process(info.hProcess);
-  const Handle main_thread(info.hThread);
+  const GitProcess process(args, startup);
 
   // Only git may hold the write ends now, otherwise ReadAll would never return.
   output.write_end.Close();
@@ -189,9 +220,16 @@ GitResult RunGit(const std::vector<std::string>& args) {
   result.output = output.ReadAll();
   error_reader.join();
 
-  WaitForSingleObject(process.Get(), INFINITE);
-  GetExitCodeProcess(process.Get(), &result.exit_code);
+  result.exit_code = process.WaitForExitCode();
   return result;
+}
+
+unsigned long RunGitInTerminal(const std::vector<std::string>& args) {
+  STARTUPINFOW startup{};
+  startup.cb = sizeof(startup);
+
+  const LeaveCtrlCToGit leave_ctrl_c_to_git;
+  return GitProcess(args, startup).WaitForExitCode();
 }
 
 std::string TrimTrailingNewlines(std::string value) {

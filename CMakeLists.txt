@@ -61,9 +61,6 @@ if(MINGW)
   target_link_options(yagitui PRIVATE -static)
 endif()
 
-# The wrapper script expects yagitui.exe in its own folder.
-configure_file(scripts/yagitui-commit.ps1 "${CMAKE_CURRENT_BINARY_DIR}" COPYONLY)
-
 # --- Tests ---
 
 if(YAGITUI_BUILD_TESTS)

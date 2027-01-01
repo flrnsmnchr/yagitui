@@ -2,7 +2,7 @@
 
 import unittest
 
-from yagitui_testcase import CANCELLED, EXECUTED_FOR_COMMIT, YagituiTestCase
+from yagitui_testcase import CANCELLED, EXECUTED, YagituiTestCase
 
 
 class ListTest(YagituiTestCase):
@@ -35,8 +35,8 @@ class ListTest(YagituiTestCase):
         self.git("merge", "other", check=False)
         self.assertEqual(self.status(), {"file": "UU"})
 
-        result = self.run_yagitui("s", "r", "d", "c")
-        self.assertEqual(result.exit_code, EXECUTED_FOR_COMMIT)
+        result = self.run_yagitui("s", "r", "d", "Enter")
+        self.assertEqual(result.exit_code, EXECUTED)
         self.assertIn("(not supported)", result.screen)
         self.assertEqual(self.status(), {"file": "UU"})
 

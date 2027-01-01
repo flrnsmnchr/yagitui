@@ -16,7 +16,7 @@ YAGITUI_EXE = os.environ.get("YAGITUI_EXE")
 CONSOLE_DRIVER_EXE = os.environ.get("CONSOLE_DRIVER_EXE")
 
 # Exit codes as documented in README.md.
-EXECUTED_FOR_COMMIT = 0
+COMMITTED = 0
 ERROR = 1
 SCRIPT_WRITTEN = 2
 CANCELLED = 3
@@ -141,11 +141,10 @@ class YagituiTestCase(unittest.TestCase):
 
     # --- Running yagitui ---
 
-    def run_yagitui(self, *keys, cwd=None, env=None, program=YAGITUI_EXE):
-        """Presses the keys in yagitui, or in a `program` that starts yagitui."""
+    def run_yagitui(self, *keys, cwd=None, env=None):
         output_file = self.temp / "console-output.txt"
         driver = subprocess.run(
-            [CONSOLE_DRIVER_EXE, output_file, program, *keys],
+            [CONSOLE_DRIVER_EXE, output_file, YAGITUI_EXE, *keys],
             cwd=cwd or self.repo,
             env=env or self.env,
             capture_output=True,
@@ -159,6 +158,9 @@ class YagituiTestCase(unittest.TestCase):
         return ["Down"] * list(self.status()).index(name)
 
     # --- Looking at the result ---
+
+    def last_commit_message(self):
+        return self.git("log", "-1", "--format=%B").strip()
 
     def status(self):
         """The changed files in the order yagitui lists them, as {name: status code}."""

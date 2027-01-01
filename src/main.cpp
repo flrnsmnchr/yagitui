@@ -9,9 +9,9 @@
 
 namespace {
 
-// Wrapper scripts rely on these values, see README.md.
+// Documented in README.md.
 enum ExitCode {
-  kExitExecutedForCommit = 0,
+  kExitCommitted = 0,
   kExitError = 1,
   kExitScriptWritten = 2,
   kExitCancelled = 3,
@@ -20,7 +20,8 @@ enum ExitCode {
 
 ExitCode RunYagitui() {
   Repository repository = LoadRepository();
-  switch (RunUserInterface(repository)) {
+  const UserChoice choice = RunUserInterface(repository);
+  switch (choice.outcome) {
     case Outcome::Cancel:
       return kExitCancelled;
     case Outcome::WriteScript:
@@ -30,9 +31,9 @@ ExitCode RunYagitui() {
     case Outcome::Execute:
       ExecuteAllOperations(repository);
       return kExitExecuted;
-    case Outcome::ExecuteForCommit:
+    case Outcome::ExecuteAndCommit:
       ExecuteAllOperations(repository);
-      return kExitExecutedForCommit;
+      return Commit(choice.commit_message) ? kExitCommitted : kExitError;
   }
   return kExitError;
 }

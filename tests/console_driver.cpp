@@ -40,10 +40,13 @@ std::string BytesForKey(const std::wstring& key) {
   if (found != special_keys.end()) {
     return found->second;
   }
-  if (key.size() != 1 || key[0] > 127) {
+  if (key.size() != 1) {
     throw std::runtime_error("unknown key");
   }
-  return std::string(1, static_cast<char>(key[0]));
+  char utf8[4];
+  const int length =
+      WideCharToMultiByte(CP_UTF8, 0, key.data(), 1, utf8, sizeof(utf8), nullptr, nullptr);
+  return std::string(utf8, static_cast<size_t>(length));
 }
 
 PROCESS_INFORMATION StartInConsole(const std::wstring& program, HPCON console) {
