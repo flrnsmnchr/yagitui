@@ -108,9 +108,9 @@ class UserInterface {
     // clang-format off
     return vbox({
         text("Keys") | bold,
-        text("s:     git add                      | r:       restore/unstage      | Esc:   exit without action     (lastexitcode 3)"),
-        text("d:     delete untracked file        | x:       clear pending action | Enter: execute commands        (lastexitcode 4)"),
-        text("q:     write yagitui.ps1            | ↑/↓ j/k: move                 | c:     execute and commit      (lastexitcode 0)"),
+        text("s:     git add                                  | r:       restore/unstage     "),
+        text("d:     delete untracked file                    | x:       clear pending action"),
+        text("q:     write yagitui.ps1                        | ↑/↓ j/k: move                "),
     });
     // clang-format on
   }
