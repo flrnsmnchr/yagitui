@@ -1,14 +1,11 @@
 #include "ui.h"
 
 #include <algorithm>
-#include <chrono>
+#include <ftxui/component/app.hpp>
 #include <ftxui/component/component.hpp>
 #include <ftxui/component/event.hpp>
-#include <ftxui/component/loop.hpp>
-#include <ftxui/component/screen_interactive.hpp>
 #include <ftxui/dom/elements.hpp>
 #include <string>
-#include <thread>
 #include <utility>
 
 #include "console.h"
@@ -18,8 +15,6 @@
 namespace {
 
 using namespace ftxui;
-
-const Event kCtrlC = Event::Special("\x03");
 
 const char* const kDefaultMessage =
     "Enter: execute commands | c: execute and commit | q: write yagitui.ps1 | Esc: cancel";
@@ -46,7 +41,7 @@ class UserInterface {
  public:
   explicit UserInterface(Repository& repository)
       : repository_(repository),
-        screen_(ScreenInteractive::Fullscreen()),
+        app_(App::Fullscreen()),
         commit_message_input_(CreateSingleLineInput(&commit_message_)) {}
 
   UserChoice Run() {
@@ -55,23 +50,12 @@ class UserInterface {
         CatchEvent([this](const Event& event) { return HandleEvent(event); });
 
     const CtrlCAsKeyPress ctrl_c_as_key_press;
-    RunUntilExit(component);
+    app_.ForceHandleCtrlC(false);  // HandleEvent does it
+    app_.Loop(component);
     return {outcome_, IsBlank(commit_message_) ? "" : commit_message_};
   }
 
  private:
-  // Does the same as screen_.Loop(), which sometimes never returns: FTXUI 5.0.0
-  // can miss the signal that its helper threads have ended and then waits for it
-  // forever. Checking regularly instead of waiting avoids that.
-  void RunUntilExit(const Component& component) {
-    constexpr auto kPauseBetweenChecks = std::chrono::milliseconds(10);
-    Loop loop(&screen_, component);
-    while (!loop.HasQuitted()) {
-      loop.RunOnce();
-      std::this_thread::sleep_for(kPauseBetweenChecks);
-    }
-  }
-
   // --- Rendering -----------------------------------------------------------
 
   Element Render() const {
@@ -154,7 +138,7 @@ class UserInterface {
   // The handlers return true if they used the event, as FTXUI expects.
 
   bool HandleEvent(const Event& event) {
-    if (event == kCtrlC) {
+    if (event == Event::CtrlC) {
       return ExitWith(Outcome::Cancel);
     }
     switch (mode_) {
@@ -241,7 +225,7 @@ class UserInterface {
 
   bool ExitWith(Outcome outcome) {
     outcome_ = outcome;
-    screen_.ExitLoopClosure()();
+    app_.Exit();
     return true;
   }
 
@@ -291,7 +275,7 @@ class UserInterface {
   }
 
   Repository& repository_;
-  ScreenInteractive screen_;
+  App app_;
   Mode mode_ = Mode::ChoosingActions;
   size_t selected_ = 0;
   std::string message_ = kDefaultMessage;

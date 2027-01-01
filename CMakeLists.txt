@@ -22,13 +22,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(FetchContent)
 
-find_package(ftxui CONFIG QUIET COMPONENTS screen dom component)
+find_package(ftxui 7 CONFIG QUIET COMPONENTS screen dom component)
 
 if(NOT ftxui_FOUND)
   FetchContent_Declare(
     ftxui
     GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI.git
-    GIT_TAG v5.0.0
+    GIT_TAG v7.0.3
   )
   FetchContent_MakeAvailable(ftxui)
 endif()
