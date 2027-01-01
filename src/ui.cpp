@@ -1,11 +1,14 @@
 #include "ui.h"
 
 #include <algorithm>
+#include <chrono>
 #include <ftxui/component/component.hpp>
 #include <ftxui/component/event.hpp>
+#include <ftxui/component/loop.hpp>
 #include <ftxui/component/screen_interactive.hpp>
 #include <ftxui/dom/elements.hpp>
 #include <string>
+#include <thread>
 #include <utility>
 
 #include "console.h"
@@ -52,11 +55,23 @@ class UserInterface {
         CatchEvent([this](const Event& event) { return HandleEvent(event); });
 
     const CtrlCAsKeyPress ctrl_c_as_key_press;
-    screen_.Loop(component);
+    RunUntilExit(component);
     return {outcome_, IsBlank(commit_message_) ? "" : commit_message_};
   }
 
  private:
+  // Does the same as screen_.Loop(), which sometimes never returns: FTXUI 5.0.0
+  // can miss the signal that its helper threads have ended and then waits for it
+  // forever. Checking regularly instead of waiting avoids that.
+  void RunUntilExit(const Component& component) {
+    constexpr auto kPauseBetweenChecks = std::chrono::milliseconds(10);
+    Loop loop(&screen_, component);
+    while (!loop.HasQuitted()) {
+      loop.RunOnce();
+      std::this_thread::sleep_for(kPauseBetweenChecks);
+    }
+  }
+
   // --- Rendering -----------------------------------------------------------
 
   Element Render() const {
